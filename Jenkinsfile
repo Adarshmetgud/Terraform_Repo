@@ -2,12 +2,11 @@ pipeline {
     agent any
 
     parameters {
-        string(name: 'FILE_NAME', defaultValue: 'jenkins-output.txt', description: 'File name')
-        string(name: 'FILE_CONTENT', defaultValue: 'Hello from Jenkins', description: 'File content')
+        string(name: 'FILE_NAME', defaultValue: 'adarsh.txt')
+        string(name: 'FILE_CONTENT', defaultValue: 'Terraform from Jenkins')
     }
 
     stages {
-
         stage('Checkout') {
             steps {
                 checkout scm
@@ -29,7 +28,7 @@ pipeline {
         stage('Terraform Plan') {
             steps {
                 sh '''
-                terraform plan -out=tfplan \
+                terraform plan -input=false -out=tfplan \
                 -var="filename=${FILE_NAME}" \
                 -var="content=${FILE_CONTENT}"
                 '''
@@ -38,21 +37,21 @@ pipeline {
 
         stage('Terraform Apply') {
             steps {
-                sh 'terraform apply -auto-approve tfplan'
+                sh 'terraform apply -input=false -auto-approve tfplan'
             }
         }
 
         stage('Verify') {
             steps {
                 sh 'cat "$FILE_NAME"'
-                sh 'terraform output'
+                sh 'terraform state list'
             }
         }
 
         stage('Terraform Destroy') {
             steps {
                 sh '''
-                terraform destroy -auto-approve \
+                terraform destroy -input=false -auto-approve \
                 -var="filename=${FILE_NAME}" \
                 -var="content=${FILE_CONTENT}"
                 '''
