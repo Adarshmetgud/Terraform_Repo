@@ -1,4 +1,12 @@
+variable "filename" {
+  type = string
+}
+
+variable "content" {
+  type = string
+}
+
 resource "local_file" "jenkins_file" {
-  filename = "${path.module}/jenkins-output.txt"
-  content  = "Terraform integrated with Jenkins successfully"
+  filename = var.filename
+  content  = var.content
 }

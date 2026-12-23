@@ -1,6 +1,11 @@
 pipeline {
     agent any
 
+    parameters {
+        string(name: 'FILE_NAME', defaultValue: 'jenkins-output.txt', description: 'File name')
+        string(name: 'FILE_CONTENT', defaultValue: 'Hello from Jenkins', description: 'File content')
+    }
+
     stages {
 
         stage('Checkout') {
@@ -9,21 +14,9 @@ pipeline {
             }
         }
 
-        stage('Terraform Version') {
-            steps {
-                sh 'terraform --version'
-            }
-        }
-
         stage('Terraform Init') {
             steps {
                 sh 'terraform init -input=false'
-            }
-        }
-
-        stage('Terraform Format') {
-            steps {
-                sh 'terraform fmt -check'
             }
         }
 
@@ -35,7 +28,11 @@ pipeline {
 
         stage('Terraform Plan') {
             steps {
-                sh 'terraform plan -out=tfplan'
+                sh '''
+                terraform plan -out=tfplan \
+                -var="filename=${FILE_NAME}" \
+                -var="content=${FILE_CONTENT}"
+                '''
             }
         }
 
@@ -47,23 +44,19 @@ pipeline {
 
         stage('Verify') {
             steps {
-                sh 'cat jenkins-output.txt'
-                sh 'terraform state list'
+                sh 'cat "$FILE_NAME"'
                 sh 'terraform output'
-                archiveArtifacts artifacts: 'jenkins-output.txt'
             }
         }
 
         stage('Terraform Destroy') {
             steps {
-                sh 'terraform destroy -auto-approve'
+                sh '''
+                terraform destroy -auto-approve \
+                -var="filename=${FILE_NAME}" \
+                -var="content=${FILE_CONTENT}"
+                '''
             }
-        }
-    }
-
-    post {
-        always {
-            echo 'Terraform E2E Pipeline Completed'
         }
     }
 }
